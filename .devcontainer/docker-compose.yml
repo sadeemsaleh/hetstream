@@ -1,0 +1,27 @@
+# docker compose -f .devcontainer/docker-compose.yml up -d --build   -> web interface at http://localhost:8080
+services:
+  bench:
+    build: { context: .., dockerfile: Dockerfile }
+    volumes: [ "..:/hetbench:cached" ]
+    working_dir: /hetbench
+    command: bash -c "exec $$HB_SPARK_PY webui/app.py --port 5000"
+    ports: [ "8080:5000" ]
+    depends_on: [ kafka ]
+    environment: { HB_KAFKA: "kafka:9092", HB_MEMORY: "${HB_MEMORY:-4g}" }
+
+  kafka:
+    image: apache/kafka:4.1.0
+    environment:
+      KAFKA_NODE_ID: 1
+      KAFKA_PROCESS_ROLES: broker,controller
+      KAFKA_LISTENERS: PLAINTEXT://:9092,CONTROLLER://:9093
+      KAFKA_ADVERTISED_LISTENERS: PLAINTEXT://kafka:9092
+      KAFKA_CONTROLLER_LISTENER_NAMES: CONTROLLER
+      KAFKA_LISTENER_SECURITY_PROTOCOL_MAP: CONTROLLER:PLAINTEXT,PLAINTEXT:PLAINTEXT
+      KAFKA_CONTROLLER_QUORUM_VOTERS: 1@kafka:9093
+      KAFKA_OFFSETS_TOPIC_REPLICATION_FACTOR: 1
+      KAFKA_TRANSACTION_STATE_LOG_REPLICATION_FACTOR: 1
+      KAFKA_TRANSACTION_STATE_LOG_MIN_ISR: 1
+      KAFKA_GROUP_INITIAL_REBALANCE_DELAY_MS: 0
+      KAFKA_AUTO_CREATE_TOPICS_ENABLE: "false"
+      KAFKA_HEAP_OPTS: "-Xms1g -Xmx1g"

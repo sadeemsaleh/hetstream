@@ -1,0 +1,5 @@
+.venv-*
+data/
+results/
+results.zip
+__pycache__/

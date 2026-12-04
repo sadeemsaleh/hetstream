@@ -1,0 +1,11 @@
+{
+  "name": "HetBench",
+  "dockerComposeFile": "docker-compose.yml",
+  "service": "bench",
+  "workspaceFolder": "/hetbench",
+  "shutdownAction": "stopCompose",
+  "forwardPorts": [5000],
+  "portsAttributes": { "5000": { "label": "HetStream web interface", "onAutoForward": "openBrowser" } },
+  "hostRequirements": { "cpus": 4, "memory": "16gb", "storage": "32gb" },
+  "customizations": { "vscode": { "extensions": ["ms-python.python"] } }
+}
