@@ -1,0 +1,30 @@
+{% extends "base.html" %}{% block body %}
+<div class="card" id="card">
+  <svg width="300" height="44" viewBox="0 0 300 44" aria-label="HetStream">
+    <path d="M10 3 L3 41" stroke="#4FA3D1" stroke-width="5" stroke-linecap="round"/><path d="M21 3 L14 41" stroke="#4FA3D1" stroke-width="5" stroke-linecap="round"/>
+    <path d="M32 3 C27 15 31 26 25 41" stroke="#3DBE9C" stroke-width="5" stroke-linecap="round" fill="none"/>
+    <text x="40" y="40" font-family="Inter,Helvetica,Arial,sans-serif" font-weight="700" font-size="46" fill="#1F2328" letter-spacing="1">ET<tspan fill="#3DBE9C">S</tspan>TREAM</text></svg>
+  <h2 id="title">Performing HetStream Magic ...</h2><div class="bar-accent"></div>
+  <p id="msg">The uploaded data set is being ingested and evaluated.<br>This may take a few minutes.</p>
+  {% for e in sub.config.engines %}
+  <div class="eng"><span>{{ names[e] }}</span><div class="track"><div class="fill" id="bar-{{ e }}" style="width:{{ sub.progress[e] }}%;background:{{ {'spark':'#4FA3D1','flink':'#66D1AA','flink-lowlat':'#E0A458','python':'#9AA3AD'}[e] }}">{{ (sub.progress[e] ~ "%") if sub.progress[e] else "" }}</div></div></div>
+  {% endfor %}
+  <div class="step" id="step">{{ sub.step }}</div>
+  <div class="secured">&#128737;&#65039; Secured Data Processing</div>
+</div>
+<div class="summary" id="summaries"></div>
+<p class="note">Evaluation {{ sub.id }} &middot; {{ sub.dataset_name }} &middot; {{ sub.config.mode }} mode, parallelism {{ sub.config.parallelism }}, {{ sub.config.reps }} repetition(s). Engines run one after another so that they never share cores.</p>
+{% endblock %}
+{% block scripts %}<script>
+const names={{ names|tojson }}, order={{ sub.config.engines|tojson }};
+async function poll(){const r=await fetch('{{ url_for("api_submission", sid=sub.id) }}');const s=await r.json();
+ for(const [e,p] of Object.entries(s.progress||{})){const b=document.getElementById('bar-'+e);if(b){b.style.width=p+'%';b.textContent=p?p+'%':'';}}
+ document.getElementById('step').textContent=s.step||'';
+ const box=document.getElementById('summaries');box.innerHTML='';
+ for(const e of order){const m=(s.summaries||{})[e];if(!m)continue;const h=document.createElement('h2');h.textContent='Result Summary — '+names[e];
+  const pre=document.createElement('pre');pre.textContent=JSON.stringify(m,null,2);box.append(h,pre);}
+ if(s.status==='done'){document.getElementById('title').textContent='Evaluation complete';document.getElementById('msg').innerHTML='All engines have finished. The result summaries are below and in the <a href="{{ url_for("dashboard") }}">dashboard</a>.';return;}
+ if(s.status==='failed'){document.getElementById('title').textContent='Evaluation failed';document.getElementById('msg').textContent='See the message below.';return;}
+ setTimeout(poll,1500);}
+poll();
+</script>{% endblock %}

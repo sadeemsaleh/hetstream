@@ -1,0 +1,15 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>HetStream</title><link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}"></head><body>
+<header>
+  <a class="logo" href="{{ url_for('index') }}">
+    <svg width="24" height="26" viewBox="0 0 24 26" aria-hidden="true">
+      <path d="M6 2 L1 24" stroke="#4FA3D1" stroke-width="3.2" stroke-linecap="round"/>
+      <path d="M13 2 L8 24" stroke="#4FA3D1" stroke-width="3.2" stroke-linecap="round"/>
+      <path d="M20 2 C17 9 19 15 15 24" stroke="#3DBE9C" stroke-width="3.2" stroke-linecap="round" fill="none"/>
+    </svg><span class="word">ET<span class="s">S</span>TREAM</span>
+  </a>
+  <nav><a href="{{ url_for('dashboard') }}">Dashboard</a><a href="{{ url_for('submissions') }}">Latest Submissions</a></nav>
+</header>
+<main>{% block body %}{% endblock %}</main>
+{% block scripts %}{% endblock %}
+</body></html>

@@ -1,0 +1,8 @@
+{% extends "base.html" %}{% block body %}
+<h1 style="font-size:32px">Latest Submissions</h1><div class="sub">Every evaluation started from this interface</div>
+<table><tr><th>Started</th><th>Dataset</th><th>Mode</th><th>Engines</th><th>Repetitions</th><th>Status</th></tr>
+{% for s in subs %}<tr><td><a href="{{ url_for('submission', sid=s.id) }}">{{ s.id[:8] }} {{ s.id[9:11] }}:{{ s.id[11:13] }}</a></td><td>{{ s.dataset_name }}</td>
+<td>{{ s.config.mode }}{% if s.config.mode == 'stream' %} ({{ s.config.layout }}, {{ s.config.rate }} frames/s){% else %} ({{ s.config.workload }}){% endif %}</td>
+<td>{% for e in s.config.engines %}{{ names[e] }}{% if not loop.last %}, {% endif %}{% endfor %}</td><td>{{ s.config.reps }}</td><td><span class="pill {{ s.status }}">{{ s.status }}</span></td></tr>
+{% else %}<tr><td colspan="6">No evaluations yet.</td></tr>{% endfor %}</table>
+{% endblock %}

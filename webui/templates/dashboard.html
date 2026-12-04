@@ -1,0 +1,25 @@
+{% extends "base.html" %}{% block body %}
+<h1 style="font-size:32px">Dashboard</h1>
+<div class="sub">Averages per engine over all completed evaluations ({{ counts.batch }} batch, {{ counts.stream }} stream)</div>
+{% if bdata %}<div class="grid">
+  <div class="chart"><h3>Average Processing Time Comparison (s)</h3><canvas id="c_time"></canvas></div>
+  <div class="chart"><h3>Average Throughput Comparison (records/s)</h3><canvas id="c_tput"></canvas></div>
+  <div class="chart"><h3>Average CPU Usage Comparison (% of one core)</h3><canvas id="c_cpu"></canvas></div>
+  <div class="chart"><h3>Average Memory Usage Comparison (MB)</h3><canvas id="c_mem"></canvas></div>
+</div>{% else %}<p class="note">No completed batch evaluations yet.</p>{% endif %}
+{% if sdata %}<div class="grid" style="margin-top:28px;grid-template-columns:1fr">
+  <div class="chart"><h3>Average 95th-Percentile Latency per Data Type, Stream Mode (ms)</h3><canvas id="c_lat" height="90"></canvas></div>
+</div>{% endif %}
+{% endblock %}
+{% block scripts %}<script src="{{ url_for('static', filename='chart.umd.min.js') }}"></script><script>
+const names={{ names|tojson }}, B={{ bdata|tojson }}, S={{ sdata|tojson }}, ORDER=['spark','flink','flink-lowlat','python'];
+const col={spark:'#4FA3D1',flink:'#66D1AA','flink-lowlat':'#E0A458',python:'#9AA3AD'};
+Chart.defaults.font.family='Inter,-apple-system,Helvetica,Arial,sans-serif';Chart.defaults.color='#555';
+const opts={plugins:{legend:{display:false}},scales:{y:{beginAtZero:true,grid:{color:'#EEE'}},x:{grid:{display:false}}}};
+function bar(id,key){const es=ORDER.filter(e=>e in B);new Chart(document.getElementById(id),{type:'bar',data:{labels:es.map(e=>names[e]),
+ datasets:[{data:es.map(e=>B[e][key]),backgroundColor:es.map(e=>col[e]),borderColor:es.map(e=>col[e]),maxBarThickness:220}]},options:opts});}
+if(Object.keys(B).length){bar('c_time','time');bar('c_tput','tput');bar('c_cpu','cpu');bar('c_mem','mem');}
+if(Object.keys(S).length){const es=ORDER.filter(e=>e in S),kinds=[...new Set(es.flatMap(e=>Object.keys(S[e])))];
+ new Chart(document.getElementById('c_lat'),{type:'bar',data:{labels:kinds,datasets:es.map(e=>({label:names[e],data:kinds.map(k=>S[e][k]??null),backgroundColor:col[e]}))},
+ options:{plugins:{legend:{display:true,position:'top'}},scales:{y:{beginAtZero:true,grid:{color:'#EEE'}},x:{grid:{display:false}}}}});}
+</script>{% endblock %}

@@ -1,0 +1,9 @@
+pyspark==4.0.1
+pandas==3.1.2
+pyarrow==26.0.1
+pillow==13.0.0
+numpy==2.4.6
+psutil==7.2.2
+matplotlib==3.11.2
+confluent-kafka==2.16.2
+flask==3.1.2

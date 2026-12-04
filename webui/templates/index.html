@@ -1,0 +1,48 @@
+{% extends "base.html" %}{% block body %}
+<h1>Upload your datasets to start the <span class="accent">evaluation</span> process</h1>
+<div class="sub">Upload both an image dataset (TAR) and a CSV file for comprehensive benchmarking</div>
+{% if error %}<div class="error">{{ error }}</div>{% endif %}
+<form method="post" action="{{ url_for('start') }}" enctype="multipart/form-data">
+  {% for f, title, kind, acc in [('images','Upload Image Dataset (TAR)','TAR','.tar'),('labels','Upload CSV Dataset','CSV','.csv')] %}
+  <label class="drop" id="drop-{{ f }}">
+    <svg width="40" height="46" viewBox="0 0 40 46" fill="none" stroke="#1F2328" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"><path d="M24 3H8a4 4 0 0 0-4 4v32a4 4 0 0 0 4 4h12"/><path d="M24 3l12 12H28a4 4 0 0 1-4-4V3"/><path d="M36 15v10"/><path d="M30 44V30m-6 6 6-6 6 6"/></svg>
+    <b>{{ title }}</b>Drag &amp; drop {{ kind }} file here or <a>choose file</a>
+    <span class="fname"></span><input type="file" name="{{ f }}" accept="{{ acc }}">
+  </label>
+  {% endfor %}
+  <div class="or">or use a prepared dataset:
+    <select name="dataset"><option value="">(none)</option>
+      {% for d in datasets %}<option value="{{ d.path }}">{{ d.path }} ({{ d.frames }} frames, {{ d.source }})</option>{% endfor %}
+    </select>
+  </div>
+  <div class="settings">
+    <h3>Evaluation settings</h3>
+    <div class="row"><label>Mode
+      <select name="mode" id="mode"><option value="batch">Batch (read files)</option><option value="stream">Stream (live, through Kafka)</option></select></label>
+      <label>Parallelism <input type="number" name="parallelism" value="4" min="1" max="32" style="width:70px"></label>
+      <label>Repetitions <input type="number" name="reps" value="3" min="1" max="20" style="width:70px"></label>
+    </div>
+    <div class="row"><span>Engines:</span>
+      {% for e, n in engines.items() %}<label class="{{ 'stream-only' if e in ('flink-lowlat','python') else '' }}"><input type="checkbox" name="eng_{{ e }}" {{ 'checked' if e in ('spark','flink') else '' }}> {{ n }}</label>{% endfor %}
+    </div>
+    <div class="row batch-only"><label>Workload
+      <select name="workload"><option value="mixed">Mixed: images and labels, joined per window</option><option value="image">Images only</option><option value="text">Text only</option></select></label></div>
+    <div class="row stream-only"><label>Layout
+      <select name="layout"><option value="separate">Image and text as separate records</option><option value="rich">One rich record per frame</option></select></label>
+      <label>Input rate <input type="number" name="rate" value="200" min="1" style="width:80px"> frames/s</label></div>
+    <div class="row stream-only"><label>Warm-up <input type="number" name="warmup_s" value="15" min="0" style="width:70px"> s</label>
+      <label>Measured <input type="number" name="measure_s" value="45" min="5" style="width:70px"> s</label></div>
+    <div class="row"><label>Use at most <input type="number" name="max_frames" value="0" min="0" style="width:90px"> frames of an upload</label><span class="hint">0 = all</span></div>
+  </div>
+  <div class="actions"><button class="btn" type="submit">Start Processing &rarr;</button></div>
+</form>
+{% endblock %}
+{% block scripts %}<script>
+document.querySelectorAll('.drop').forEach(d=>{const i=d.querySelector('input'),n=d.querySelector('.fname');
+ i.addEventListener('change',()=>n.textContent=i.files.length?i.files[0].name:'');
+ d.addEventListener('dragover',e=>{e.preventDefault();d.classList.add('over')});d.addEventListener('dragleave',()=>d.classList.remove('over'));
+ d.addEventListener('drop',e=>{e.preventDefault();d.classList.remove('over');i.files=e.dataTransfer.files;n.textContent=i.files[0].name});});
+const m=document.getElementById('mode');function sync(){const s=m.value==='stream';
+ document.querySelectorAll('.stream-only').forEach(x=>x.style.display=s?'':'none');document.querySelectorAll('.batch-only').forEach(x=>x.style.display=s?'none':'')}
+m.addEventListener('change',sync);sync();
+</script>{% endblock %}
