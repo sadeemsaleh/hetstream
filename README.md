@@ -13,7 +13,7 @@ when more than half of the frames in a window show closed eyes.
 ## Start
 
 ```bash
-git clone https://github.com/OWNER/REPO.git hetstream && cd hetstream
+git clone https://github.com/sadeemsaleh/hetstream.git hetstream && cd hetstream
 docker compose -f .devcontainer/docker-compose.yml up -d --build
 ```
 
