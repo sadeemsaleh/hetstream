@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Usage: ./run_all.sh data/rtbene | --synthetic   (about 1.5 to 2 hours with the defaults below)
+# Run as ./run_all.sh data/rtbene or ./run_all.sh --synthetic (about 1.5 to 2 hours with the defaults below)
 set -euo pipefail
 cd "$(dirname "$0")"
 SRC=${1:?give the RT-BENE folder or --synthetic}
@@ -44,4 +44,4 @@ fi
 echo "== 3/3 Analyzing"
 $PY analyze.py --results results
 zip -qr results.zip results
-echo "Done. Send me results.zip"
+echo "Done. Results are in results/ and results.zip"
